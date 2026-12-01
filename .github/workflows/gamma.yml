@@ -1,0 +1,44 @@
+name: gamma levels
+
+on:
+  schedule:
+    - cron: "17 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gamma-levels
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build gamma levels
+        env:
+          GAMMA_OUTDIR: ${{ github.workspace }}/public
+          GAMMA_WORKDIR: ${{ runner.temp }}
+          GAMMA_BASIS: "0"
+          GAMMA_RATE: "0.04"
+          GAMMA_TOP: "12"
+        run: python3 gamma/build_levels.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "gamma-levels-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/
+          if git diff --staged --quiet; then
+            echo "no change"
+          else
+            git commit -m "gamma levels $(date -u +%Y-%m-%d)"
+            git push
+          fi
