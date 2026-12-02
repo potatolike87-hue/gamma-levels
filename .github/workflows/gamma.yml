@@ -1,5 +1,8 @@
 name: gamma levels
 
+# CBOE posts settled open interest after the US close. 23:17 UTC is about
+# 18:17 New York, comfortably after. The odd minute is deliberate: scheduled
+# jobs pile up on the hour and get delayed.
 on:
   schedule:
     - cron: "17 23 * * 1-5"
